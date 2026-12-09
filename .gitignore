@@ -1,0 +1,11 @@
+node_modules
+.DS_Store
+
+# Source footage (4 GB) — too large for GitHub; keep locally only
+*.mp4
+*.mov
+*.wav
+
+# Render outputs (regenerate with `npm run render` / scripts/render-stills.mjs)
+out/
+renders/

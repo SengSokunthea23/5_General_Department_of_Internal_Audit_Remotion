@@ -16,3 +16,21 @@ export const DEFAULT_VOLUME = 0.89;
 
 /** Footage shown before and after each scene in the review compositions (Scenes folder). */
 export const PREVIEW_PAD_FRAMES = 3 * FPS;
+
+/**
+ * MOC logo with light sweep, shown on every scene card (top-right, same place as the footage watermark).
+ * Source: public/footage/Header Logo Light Sweep.mov (ProRes 4444 + alpha, 1920×1080, 300 s).
+ * logo-sweep-loop.webm is a crop of that file (x 1656, y 44, 200×176) cut to ONE sweep cycle, encoded as
+ * lossless VP9 with alpha — Chrome (Remotion Studio preview) cannot play ProRes .mov ("MediaPlaybackError Code 4"),
+ * the animation repeats exactly every 250 frames (frame 0 = 250 = 500, verified), so it loops seamlessly.
+ */
+export const LOGO_SWEEP = {
+  src: "footage/logo-sweep-loop.webm",
+  x: 1656,
+  y: 44,
+  width: 200,
+  height: 176,
+  loopFrames: 250,
+  /** rows 0–115 of the crop = the round emblem only (the white Khmer/English text sits below) */
+  emblemHeight: 115,
+} as const;

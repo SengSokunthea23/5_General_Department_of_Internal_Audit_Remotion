@@ -7,6 +7,7 @@ import {
   GaugeStat,
   HeroNumber,
   InfoCard,
+  LogoSweep,
   OrgDiagram,
   ProcessCount,
   ProcessLine,
@@ -73,9 +74,14 @@ const Graphic: React.FC<{ scene: Scene; dur: number }> = ({ scene, dur }) => {
 export const SceneCard: React.FC<{ scene: Scene }> = ({ scene }) => {
   const dur = scene.to - scene.from;
   return (
-    <CardTransition dur={dur} in={scene.transitionIn} out={scene.transitionOut}>
-      <BrandBackground variant={scene.background} globe={GLOBE[scene.kind]} />
-      <Graphic scene={scene} dur={dur} />
-    </CardTransition>
+    <>
+      <CardTransition dur={dur} in={scene.transitionIn} out={scene.transitionOut}>
+        <BrandBackground variant={scene.background} globe={GLOBE[scene.kind]} />
+        <Graphic scene={scene} dur={dur} />
+      </CardTransition>
+      {/* MOC logo with light sweep — OUTSIDE the transition, so it stays fixed top-right like a watermark
+          while the card rises / slides / pushes (client 2026-12-10). Emblem only on light cards (its text is white). */}
+      <LogoSweep startFrame={scene.from} emblemOnly={scene.background === "light"} />
+    </>
   );
 };

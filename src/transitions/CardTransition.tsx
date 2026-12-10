@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CLAMP, LAYOUT, MOC, MOTION, logoHoleMask } from "../theme/tokens";
+import { CLAMP, LAYOUT, MOC, MOTION } from "../theme/tokens";
 
 /**
  * MOC transition library — in/out of full-screen cards over the continuous footage.
@@ -14,7 +14,7 @@ import { CLAMP, LAYOUT, MOC, MOTION, logoHoleMask } from "../theme/tokens";
  *  dissolve — soft opacity (default; calm return to the speaker)
  *  wipe     — panel wipes away L → R
  *
- * Every card keeps the watermark hole so the original emblem in the footage stays visible.
+ * Cards cover the footage completely; each card carries its own MOC logo (LogoSweep, added in SceneCard).
  */
 export type TransitionIn =
   | { type: "globe"; cx?: number; cy?: number }
@@ -151,11 +151,11 @@ export const CardTransition: React.FC<{
     if (q > 0) shift = -q * W;
   }
 
-  const hole = logoHoleMask();
   return (
     <>
       {backdrop}
-      <AbsoluteFill style={{ opacity, clipPath, WebkitMaskImage: hole, maskImage: hole }}>
+      {/* no watermark hole any more: every card carries its own logo (LogoSweep) — client 2026-12-10 */}
+      <AbsoluteFill style={{ opacity, clipPath }}>
         <AbsoluteFill
           style={{
             transform: shift ? `translateX(${shift}px)` : riseY > 0.5 || riseY < -0.5 ? `translateY(${riseY}px)` : undefined,

@@ -8,6 +8,9 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 1. `npm install`
 2. The source footage is **not in this repository** (≈4 GB). Put `GDIA_Version3.mp4` (Version 3, 2026-12-10, 455.28 s) at
    `public/footage/GDIA_Version3.mp4` (path set in `src/config/video.ts`).
+   `public/footage/logo-sweep-loop.webm` (MOC logo + light sweep, 250 KB) **is included in the repository**: lossless VP9 with alpha,
+   200×176, one 250-frame loop (WebM because Chrome/Remotion Studio cannot play ProRes). It is a crop of `Header Logo Light Sweep.mov`; to recreate it:
+   `ffmpeg -i "Header Logo Light Sweep.mov" -an -frames:v 250 -vf crop=200:176:1656:44,format=yuva420p -c:v libvpx-vp9 -lossless 1 -auto-alt-ref 0 logo-sweep-loop.webm`
 3. `npm run dev` — Remotion Studio: main composition `GDIA-Broll`, plus one review composition per scene in the **Scenes** folder.
 
 ## Scripts
@@ -15,7 +18,7 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 | Command                                                    | What it does                                                     |
 | ---------------------------------------------------------- | ---------------------------------------------------------------- |
 | `npm run dev`                                              | Remotion Studio                                                  |
-| `npm run render`                                           | Full video → `out/GDIA_Broll_Final.mp4`                          |
+| `npm run render`                                           | Full video → `out/GDIA_Final.mp4` (≈500 MB)                      |
 | `npm run render:preview`                                   | Half-size quick render → `out/GDIA_Broll_Preview.mp4`            |
 | `npm run stills -- S07-Recommendations-89 GDIA-Broll@7650` | PNG stills → `renders/scenes/` (cleans its temp files when done) |
 | `npm run check`                                            | Typecheck + formatting check                                     |

@@ -18,6 +18,7 @@ import type { SectionData } from "../components/cards/SectionTitle";
 import type { StatisticData } from "../components/charts/Statistic";
 import { DURATION_IN_FRAMES } from "../config/video";
 import { PUSH_FRAMES, type TransitionIn, type TransitionOut } from "../transitions/CardTransition";
+import { MOTION } from "../theme/tokens";
 import { tc } from "../utils/timecode";
 
 type Base = {
@@ -33,6 +34,7 @@ type Base = {
  *  section → SectionTitle   statistic → Statistic (ring)   waffle → WaffleStat   tiles → StatusTiles
  *  hero → HeroNumber        bignumber → BigNumber          gauge → GaugeStat     columns → ColumnChart
  *  info → InfoCard          org → OrgDiagram               process → ProcessCount  processline → ProcessLine
+ *  processsplit → ProcessSplit
  *  direction → DirectionStep
  */
 export type Scene =
@@ -41,7 +43,7 @@ export type Scene =
   | (Base & { kind: "hero" | "bignumber" | "gauge" | "columns"; data: HeroData })
   | (Base & { kind: "info"; data: InfoData })
   | (Base & { kind: "org"; data: OrgData })
-  | (Base & { kind: "process" | "processline"; data: ProcessData })
+  | (Base & { kind: "process" | "processline" | "processsplit"; data: ProcessData })
   | (Base & { kind: "direction"; data: DirectionData });
 
 /** cue relative to a scene start; a cue spoken just before the card starts shows immediately (0) */
@@ -186,11 +188,11 @@ const S9_COMPLAINTS: Scene = {
 const S10 = tc("00:03:40,344"); // "បានរៀបចំនូវឯកសារជាស្តង់ដារនីតិវិធីប្រតិបត្តិ"
 const S10_SOP: Scene = {
   id: "S10-SOP-7",
-  kind: "processline",
+  kind: "processsplit", // client 2026-12-10: new style (split screen + document pages)
   from: S10,
   to: tc("03:51.00"),
   background: "light",
-  transitionIn: { type: "globe", cx: 230, cy: 790 },
+  transitionIn: { type: "wave" },
   data: {
     title: "ស្តង់ដារនីតិវិធីប្រតិបត្តិ (SOP)",
     items: [
@@ -302,28 +304,108 @@ const S15_DIRECTIONS: Scene = {
   },
 };
 
-// ── S16 · Directions 1–8 (times and wording carried over from the approved v1 cards) ──
-const DIRECTIONS: { from: string; to: string; lines: [string, string] }[] = [
-  { from: "05:06.14", to: "05:13.00", lines: ["បន្តចុះធ្វើសវនកម្មលើ", "{ប្រព័ន្ធគ្រប់គ្រងផ្ទៃក្នុង}"] },
-  { from: "05:33.01", to: "05:39.05", lines: ["បន្តចុះពិនិត្យតាមដានការអនុវត្ត", "{លិខិតបទដ្ឋានគតិយុត្តពាក់ព័ន្ធ}"] },
-  { from: "05:44.13", to: "05:51.00", lines: ["ត្រៀមចុះធ្វើការស៊ើបអង្កេត សិក្សាស្រាវជ្រាវ", "{ដោះស្រាយបណ្តឹង}"] },
-  { from: "05:56.00", to: "06:02.10", lines: ["បន្តរៀបចំឯកសារ", "{ស្តង់ដានីតិវិធីប្រតិបត្តិ (SOP)}"] },
-  { from: "06:08.10", to: "06:14.20", lines: ["ដឹកនាំពិនិត្យនិងដោះស្រាយ", "{បណ្តឹង/វិវាទពាណិជ្ជកម្មដែលកកស្ទះ}"] },
-  { from: "06:15.19", to: "06:22.00", lines: ["បន្តសហការរៀបចំវគ្គបណ្តុះបណ្តាល", "{ពង្រឹងសមត្ថភាពមន្ត្រីរាជការ}"] },
-  { from: "06:24.23", to: "06:31.10", lines: ["បន្តរៀបចំកិច្ចប្រជុំផ្សព្វផ្សាយ", "{ច្បាប់ និងលិខិតបទដ្ឋានគតិយុត្ត}"] },
-  { from: "06:37.04", to: "06:44.00", lines: ["ពង្រឹងការគោរពវិន័យ", "{ក្រមសីលធម៌វិជ្ជាជីវៈសវនករ}"] },
+// ── S16 · Directions 1–8 ──────────────────────────────────────────────────────────
+// lines: approved v1 wording. detail (3rd line, client 2026-12-10): wording taken verbatim from the v3 SRT;
+// `at` = when it is spoken (omitted where the SRT time falls outside a readable moment of the card).
+type DirectionTiming = {
+  from: string;
+  to: string;
+  /** card fully on screen at `from`: the slide-in starts MOTION.transitionIn frames earlier (covers a shot change) */
+  fullAtFrom?: boolean;
+  /** exit as a straight cut on `to` (on the footage's own shot change) instead of a dissolve */
+  cutOut?: boolean;
+  /** appear fully on `from` with no slide (cut-on-cut, when the footage changes shot at `from`) */
+  cutIn?: boolean;
+  /** connected push into the NEXT direction at `to` (no footage between the two cards) */
+  pushOut?: boolean;
+};
+const DIRECTIONS: (DirectionTiming & { lines: [string, string]; detail: { text: string; at?: string } })[] = [
+  {
+    from: "05:06.14",
+    to: "05:13:17", // client 2026-12-10
+    lines: ["បន្តចុះធ្វើសវនកម្មលើ", "{ប្រព័ន្ធគ្រប់គ្រងផ្ទៃក្នុង}"],
+    detail: { text: "នៃរដ្ឋបាលគណនេយ្យ-ហិរញ្ញវត្ថុ", at: "00:05:09,687" },
+  },
+  {
+    // client 2026-12-10: cover the whole speaker shot 05:33.02 → 05:39.07 (B-roll before and after):
+    // slide in over the B-roll, fully on screen at 05:33.01; cut out on the shot change at 05:39.08
+    from: "05:33.01",
+    to: "05:39:08",
+    fullAtFrom: true,
+    cutOut: true,
+    lines: ["បន្តចុះពិនិត្យតាមដានការអនុវត្ត", "{លិខិតបទដ្ឋានគតិយុត្តពាក់ព័ន្ធ}"],
+    detail: { text: "សេចក្តីណែនាំ អនុសាសន៍ផ្សេងៗ", at: "00:05:37,344" },
+  },
+  {
+    // client 2026-12-10: speaker shot starts 05:44.17 → slide in over the B-roll, fully on screen at 05:44.16
+    // (end 05:51.00 already dissolves over B-roll 05:50.12 → 05:52.00)
+    from: "05:44:16",
+    // holds until Direction 4 and pushes into it: the speaker shot 05:52.00 → 06:03 never shows between them
+    // (this direction's topic is spoken until 05:55.9)
+    to: "05:56.00",
+    fullAtFrom: true,
+    pushOut: true,
+    lines: ["ត្រៀមចុះធ្វើការស៊ើបអង្កេត សិក្សាស្រាវជ្រាវ", "{ដោះស្រាយបណ្តឹង}"],
+    detail: { text: "បណ្តឹងតវ៉ា បណ្តឹងបរិហារកេរ្តិ៍ បណ្តឹងអនាមិក", at: "00:05:47,313" },
+  },
+  {
+    from: "05:56.00", // pushed in from Direction 3
+    to: "06:04:05", // client 2026-12-10 rule: dissolve over the B-roll that starts 06:03.17, not over the speaker
+    lines: ["បន្តរៀបចំឯកសារ", "{ស្តង់ដានីតិវិធីប្រតិបត្តិ (SOP)}"],
+    detail: { text: "ដោយផ្តោតលើយន្តការវាយតម្លៃ លើអនុលោមភាព", at: "00:05:59,647" },
+  },
+  {
+    // client 2026-12-10: speaker shot starts 06:08.11 after B-roll (06:04 → 06:08.10) → fully on screen at 06:08.10
+    // (end 06:14.20 dissolves over the meeting B-roll 06:12.03 → 06:15.20)
+    from: "06:08.10",
+    to: "06:14.20",
+    fullAtFrom: true,
+    lines: ["ដឹកនាំពិនិត្យនិងដោះស្រាយ", "{បណ្តឹង/វិវាទពាណិជ្ជកម្មដែលកកស្ទះ}"],
+    detail: { text: "ជាមួយនាយកដ្ឋានកម្មសិទ្ធិបញ្ញា" }, // spoken at 00:06:08,400 (card start)
+  },
+  {
+    // same rule: speaker shot starts 06:15.20 after B-roll → fully on screen at 06:15.19
+    from: "06:15.19",
+    to: "06:22:20", // dissolve over the B-roll that starts 06:22.07, not over the speaker
+    fullAtFrom: true,
+    lines: ["បន្តសហការរៀបចំវគ្គបណ្តុះបណ្តាល", "{ពង្រឹងសមត្ថភាពមន្ត្រីរាជការ}"],
+    detail: { text: "ជាមួយវិទ្យាស្ថានបណ្តុះបណ្តាលពាណិជ្ជកម្ម និងស្រាវជ្រាវ", at: "00:06:17,602" },
+  },
+  {
+    from: "06:24.23", // speaker returns ≈06:25 → slide in over the B-roll (06:22.07 →), fully on screen at 06:24.23
+    to: "06:31.10",
+    fullAtFrom: true,
+    lines: ["បន្តរៀបចំកិច្ចប្រជុំផ្សព្វផ្សាយ", "{ច្បាប់ និងលិខិតបទដ្ឋានគតិយុត្ត}"],
+    detail: { text: "សំដៅពង្រឹងការយល់ដឹងបន្ថែម" }, // spoken at 00:06:30,462 (too close to the card end)
+  },
+  {
+    from: "06:37.04",
+    to: "06:44.00",
+    lines: ["ពង្រឹងការគោរពវិន័យ", "{ក្រមសីលធម៌វិជ្ជាជីវៈសវនករ}"],
+    detail: { text: "សាមគ្គីភាពផ្ទៃក្នុង ការផ្លាស់ប្តូរចែករំលែកផ្សេងៗ", at: "00:06:40,151" },
+  },
 ];
-const S16_DIRECTIONS: Scene[] = DIRECTIONS.map((d, i) => ({
-  id: `S16-Direction-${i + 1}`,
-  kind: "direction",
+const S16_DIRECTIONS: Scene[] = DIRECTIONS.map((d, i) => {
   // Direction 1 starts PUSH_FRAMES early so it slides in together with the chapter sliding out;
   // it is fully on screen exactly at 05:06:14, when the chapter card ends.
-  from: tc(d.from) - (i === 0 ? PUSH_FRAMES : 0),
-  to: tc(d.to),
-  background: "light",
-  transitionIn: i === 0 ? { type: "push" } : { type: "slide" },
-  data: { step: i + 1, of: DIRECTIONS.length, lines: d.lines },
-}));
+  const pushedIn = i === 0 || DIRECTIONS[i - 1].pushOut === true;
+  const from = tc(d.from) - (pushedIn ? PUSH_FRAMES : d.fullAtFrom ? MOTION.transitionIn : 0);
+  return {
+    id: `S16-Direction-${i + 1}`,
+    kind: "direction",
+    from,
+    to: tc(d.to),
+    background: "light",
+    transitionIn: pushedIn ? { type: "push" } : d.cutIn ? { type: "cut" } : { type: "slide" },
+    transitionOut: d.cutOut ? "cut" : d.pushOut ? "push" : undefined,
+    data: {
+      step: i + 1,
+      of: DIRECTIONS.length,
+      lines: d.lines,
+      detail: { text: d.detail.text, at: d.detail.at ? at(from, d.detail.at) : undefined },
+    },
+  };
+});
 
 export const SCENES: Scene[] = [
   S2_DECREE,

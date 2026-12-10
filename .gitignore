@@ -9,3 +9,6 @@ node_modules
 # Render outputs (regenerate with `npm run render` / scripts/render-stills.mjs)
 out/
 renders/
+
+# Previous source videos kept locally
+archive/

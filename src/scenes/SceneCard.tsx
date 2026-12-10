@@ -10,6 +10,7 @@ import {
   OrgDiagram,
   ProcessCount,
   ProcessLine,
+  ProcessSplit,
   SectionTitle,
   Statistic,
   StatusTiles,
@@ -31,6 +32,7 @@ const GLOBE: Record<Scene["kind"], { x: number; y: number; r: number }> = {
   org: { x: 960, y: 560, r: 470 },
   process: { x: 560, y: 540, r: 400 },
   processline: { x: 1500, y: 300, r: 360 },
+  processsplit: { x: 1500, y: 560, r: 420 },
   direction: { x: 415, y: 470, r: 330 },
 };
 
@@ -50,6 +52,8 @@ const Graphic: React.FC<{ scene: Scene; dur: number }> = ({ scene, dur }) => {
       return <GaugeStat data={scene.data} dur={dur} />;
     case "columns":
       return <ColumnChart data={scene.data} dur={dur} />;
+    case "processsplit":
+      return <ProcessSplit data={scene.data} dur={dur} />;
     case "processline":
       return <ProcessLine data={scene.data} dur={dur} />;
     case "hero":
@@ -61,7 +65,7 @@ const Graphic: React.FC<{ scene: Scene; dur: number }> = ({ scene, dur }) => {
     case "process":
       return <ProcessCount data={scene.data} dur={dur} />;
     case "direction":
-      return <DirectionStep data={scene.data} dur={dur} />;
+      return <DirectionStep data={scene.data} dur={dur} fadeOut={scene.transitionOut !== "cut" && scene.transitionOut !== "push"} />;
   }
 };
 

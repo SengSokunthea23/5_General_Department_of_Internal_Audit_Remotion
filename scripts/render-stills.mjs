@@ -17,7 +17,7 @@ const serveUrl = await bundle({ entryPoint: path.join(root, "src/index.ts"), pub
 try {
   for (const spec of process.argv.slice(2)) {
     const [id, ...frames] = spec.split("@");
-    const comp = await selectComposition({ serveUrl, id });
+    const comp = await selectComposition({ serveUrl, id, timeoutInMilliseconds: 180000 });
     const list = frames.length ? frames.map(Number) : [comp.durationInFrames - 75 - 22];
     for (const frame of list) {
       await renderStill({

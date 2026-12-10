@@ -10,14 +10,20 @@ import { GradientText, Rich } from "../primitives/Rich";
  * A progress rail with all steps stays in the same place on every card, so the eight
  * separate cards read as one continuous list.
  */
-export type DirectionData = { step: number; of: number; lines: [string, string] };
+export type DirectionData = {
+  step: number;
+  of: number;
+  lines: [string, string];
+  /** 3rd line: detail wording taken from the SRT; `at` = frame relative to the card (default: after line 2) */
+  detail?: { text: string; at?: number };
+};
 
 const RAIL = { x0: 190, x1: 1730, y: 900 };
 
-export const DirectionStep: React.FC<{ data: DirectionData; dur: number }> = ({ data, dur }) => {
+export const DirectionStep: React.FC<{ data: DirectionData; dur: number; fadeOut?: boolean }> = ({ data, dur, fadeOut = true }) => {
   const frame = useCurrentFrame();
   const e = (start: number, len: number) => interpolate(frame - start, [0, len], [0, 1], { ...CLAMP, easing: MOTION.easeOut });
-  const textOut = interpolate(frame, [dur - 14, dur - 4], [1, 0], CLAMP);
+  const textOut = fadeOut ? interpolate(frame, [dur - 14, dur - 4], [1, 0], CLAMP) : 1;
   const { step, of } = data;
   const x = (i: number) => RAIL.x0 + ((RAIL.x1 - RAIL.x0) * i) / (of - 1);
   const advance = e(10, 24);
@@ -84,6 +90,33 @@ export const DirectionStep: React.FC<{ data: DirectionData; dur: number }> = ({ 
             <Rich text={data.lines[1]} tone="light" />
           </div>
         </KhmerReveal>
+        {data.detail && (
+          <KhmerReveal at={Math.max(40, data.detail.at ?? 40)} rise={10}>
+            <div style={{ marginTop: 22, display: "flex", alignItems: "center", gap: 20 }}>
+              <span
+                style={{
+                  width: 46,
+                  height: 4,
+                  borderRadius: 2,
+                  background: `linear-gradient(90deg, ${MOC.cyan}, ${MOC.cyanDeep})`,
+                  flex: "none",
+                }}
+              />
+              <span
+                style={{
+                  fontFamily: FONT.body,
+                  fontWeight: 500,
+                  fontSize: TYPE.body + 6,
+                  color: MOC.inkSoft,
+                  lineHeight: 1.6,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {data.detail.text}
+              </span>
+            </div>
+          </KhmerReveal>
+        )}
       </div>
 
       {/* progress rail */}

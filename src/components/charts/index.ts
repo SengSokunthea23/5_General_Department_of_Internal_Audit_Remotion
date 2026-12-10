@@ -8,3 +8,4 @@ export * from "./ProcessLine";
 export * from "./Statistic";
 export * from "./StatusTiles";
 export * from "./WaffleStat";
+export * from "./ProcessSplit";

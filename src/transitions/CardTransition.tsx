@@ -22,13 +22,18 @@ export type TransitionIn =
   | { type: "line"; y?: number }
   | { type: "rise" }
   | { type: "slide" }
-  | { type: "push" };
+  | { type: "push" }
+  /** cut — appears fully on its first frame (place it on a shot change in the footage: cut-on-cut) */
+  | { type: "cut" };
 /**
  * push — connected slide: the outgoing card moves out to the left while the next card
  * (transitionIn "push", starting PUSH_FRAMES earlier) moves in from the right, in lock-step.
  */
-export type TransitionOut = "dissolve" | "wipe" | "push";
+/** cut — no exit animation: the card disappears on its last frame (use on a shot change in the footage) */
+export type TransitionOut = "dissolve" | "wipe" | "push" | "cut";
 export const PUSH_FRAMES = 16;
+/** blur applied to the footage behind a rising chapter panel */
+export const RISE_BLUR_PX = 24;
 const pushEase = MOTION.easeInOut;
 
 export const CardTransition: React.FC<{
@@ -48,6 +53,7 @@ export const CardTransition: React.FC<{
   let clipPath: string | undefined;
   let shift = 0;
   let riseY = 0;
+  let backdrop: React.ReactNode = null;
   let lineOverlay: React.ReactNode = null;
 
   if (tin.type === "globe" && p < 1) {
@@ -91,6 +97,20 @@ export const CardTransition: React.FC<{
     // panel pops up from the bottom with a gentle overshoot; a cyan line rides its top edge
     const s = spring({ frame, fps, config: { damping: 16, stiffness: 120, mass: 0.9 } });
     riseY = Math.max(0, (1 - s) * H); // clamp: an overshoot would expose footage at the bottom edge
+    // client 2026-12-10: the footage still visible above the rising panel is blurred (and slightly dimmed)
+    // from the first frame until the panel covers the full screen
+    if (riseY > 0.5) {
+      const k = 1; // full blur from the card's first frame (client: blur starts exactly at the card start)
+      backdrop = (
+        <AbsoluteFill
+          style={{
+            backdropFilter: `blur(${RISE_BLUR_PX * k}px)`,
+            WebkitBackdropFilter: `blur(${RISE_BLUR_PX * k}px)`,
+            backgroundColor: `rgba(4,7,7,${0.22 * k})`,
+          }}
+        />
+      );
+    }
     const edge = interpolate(frame, [0, 4, 16, 26], [0, 1, 1, 0], CLAMP);
     if (edge > 0) {
       lineOverlay = (
@@ -120,6 +140,8 @@ export const CardTransition: React.FC<{
   let opacity = 1;
   if (tout === "dissolve") {
     opacity = interpolate(frame, [dur - outFrames, dur], [1, 0], { ...CLAMP, easing: MOTION.easeIn });
+  } else if (tout === "cut") {
+    // nothing: the card simply ends (cut on the footage's own shot change)
   } else if (tout === "wipe") {
     const w = interpolate(frame, [dur - outFrames - 4, dur], [0, 1], { ...CLAMP, easing: MOTION.easeInOut });
     if (w > 0) clipPath = `inset(0 0 0 ${w * 100}%)`;
@@ -132,6 +154,7 @@ export const CardTransition: React.FC<{
   const hole = logoHoleMask();
   return (
     <>
+      {backdrop}
       <AbsoluteFill style={{ opacity, clipPath, WebkitMaskImage: hole, maskImage: hole }}>
         <AbsoluteFill
           style={{

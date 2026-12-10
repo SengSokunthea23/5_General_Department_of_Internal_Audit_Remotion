@@ -6,8 +6,8 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 ## Setup
 
 1. `npm install`
-2. The source footage is **not in this repository** (≈4 GB). Put `GDIA_Broll_Edit.mp4` (Version 2, 455.28 s) at
-   `public/footage/GDIA_Broll_Edit.mp4`.
+2. The source footage is **not in this repository** (≈4 GB). Put `Update_Version2.mp4` (update 2026-12-10, 455.28 s) at
+   `public/footage/Update_Version2.mp4` (path set in `src/config/video.ts`).
 3. `npm run dev` — Remotion Studio: main composition `GDIA-Broll`, plus one review composition per scene in the **Scenes** folder.
 
 ## Scripts

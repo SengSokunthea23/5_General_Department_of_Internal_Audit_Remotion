@@ -6,8 +6,8 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 ## Setup
 
 1. `npm install`
-2. The source footage is **not in this repository** (≈4 GB). Put `Update_Version2.mp4` (update 2026-12-10, 455.28 s) at
-   `public/footage/Update_Version2.mp4` (path set in `src/config/video.ts`).
+2. The source footage is **not in this repository** (≈4 GB). Put `GDIA_Version3.mp4` (Version 3, 2026-12-10, 455.28 s) at
+   `public/footage/GDIA_Version3.mp4` (path set in `src/config/video.ts`).
 3. `npm run dev` — Remotion Studio: main composition `GDIA-Broll`, plus one review composition per scene in the **Scenes** folder.
 
 ## Scripts
@@ -46,7 +46,7 @@ docs/                          creative plan, pilot review, scene & transition m
 
 - **Change text, numbers or timing:** edit `src/data/scenes.ts` only. Times are written as in the SRT (`"00:01:37,320"`) or as `MM:SS:FF` (`"01:53:04"`, FF = frame). `validateScenes()` stops the render if scenes overlap, a cue falls outside its card, or numbers don't add up.
 - **Change colors or type sizes:** `src/theme/tokens.ts`.
-- **Text markup:** `{text}` = MOC cyan, `[text]` = MOC red, `\n` = line break at a word boundary.
+- **Text markup:** `{text}` = MOC cyan, `[text]` = MOC red, `<text>` = call-centre azure, `\n` = line break at a word boundary.
 
 ## History
 

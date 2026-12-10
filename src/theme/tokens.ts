@@ -28,6 +28,10 @@ export const MOC = {
   inkSoft: "#4A5D66",
   /** neutral track for rings / bars (light scenes) */
   track: "#E1E7EB",
+  /** call-centre azure (MOC Call Center 1266 artwork) — light top → deep bottom */
+  azureLight: "#5AB2FF",
+  azure: "#2E8BF0",
+  azureDeep: "#1A66D6",
 } as const;
 
 export const GRADIENT = {

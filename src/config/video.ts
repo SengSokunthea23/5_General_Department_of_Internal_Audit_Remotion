@@ -1,9 +1,9 @@
 /**
  * Source video and composition constants.
- * Source: public/footage/Update_Version2.mp4 (update 2026-12-10 #2; same audio/timing as Version 2; only 00:29–00:36 reframed) — H.264 1920×1080, 25 fps (non-drop-frame),
+ * Source: public/footage/GDIA_Version3.mp4 (2026-12-10; same audio/timing as Version 2; speaker shots reframed at 00:29–00:40 and 00:58–01:14) — H.264 1920×1080, 25 fps (non-drop-frame),
  * AAC 48 kHz stereo, 455.28 s.
  */
-export const SOURCE_VIDEO = "footage/Update_Version2.mp4"; // resolved with staticFile() from /public
+export const SOURCE_VIDEO = "footage/GDIA_Version3.mp4"; // resolved with staticFile() from /public
 
 export const FPS = 25;
 export const WIDTH = 1920;

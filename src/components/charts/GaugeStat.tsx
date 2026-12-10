@@ -4,6 +4,7 @@ import { kh } from "../../utils/khmer";
 import { CLAMP, FONT, MOC, MOTION } from "../../theme/tokens";
 import { ColumnHeader } from "../primitives/ColumnHeader";
 import type { HeroData } from "./HeroNumber";
+import { CitySkyline } from "../primitives/CitySkyline";
 import { KhmerReveal } from "../primitives/KhmerReveal";
 import { GradientText } from "../primitives/Rich";
 
@@ -29,9 +30,15 @@ export const GaugeStat: React.FC<{ data: HeroData; dur: number }> = ({ data, dur
   const arc = `M ${G.cx - G.r} ${G.cy} A ${G.r} ${G.r} 0 0 1 ${G.cx + G.r} ${G.cy}`;
   const tipA = Math.PI * (1 - fill);
   const tip = { x: G.cx + Math.cos(tipA) * G.r, y: G.cy - Math.sin(tipA) * G.r };
+  const labelAt = share.labelAt ?? share.at + 10;
+  const labelIn = spring({ frame: frame - labelAt, fps, config: { damping: 15, stiffness: 150 } });
+  const pulse = (frame % 40) / 40; // 1.6 s pulse of the dot's halo
 
   return (
     <AbsoluteFill style={{ opacity: textOut }}>
+      {/* bottom-left: commercial skyline line art (client 2026-12-10: public calls ↔ commerce) */}
+      <CitySkyline x={110} baseline={1010} start={14} />
+
       {/* left */}
       <div style={{ position: "absolute", left: 190, top: 200, width: 760 }}>
         <ColumnHeader title={data.title} pill={data.period} tone="dark" width={700} />
@@ -121,21 +128,46 @@ export const GaugeStat: React.FC<{ data: HeroData; dur: number }> = ({ data, dur
           {kh(Math.round(e(share.at, 36) * share.percent))}%
         </span>
       </div>
-      <div style={{ position: "absolute", left: G.cx - 420, top: G.cy + 50, width: 840, display: "flex", justifyContent: "center" }}>
-        <KhmerReveal at={share.labelAt ?? share.at + 10}>
-          <div
-            style={{
-              fontFamily: FONT.body,
-              fontWeight: 500,
-              fontSize: 36,
-              color: "rgba(255,255,255,0.88)",
-              lineHeight: 1.6,
-              textAlign: "center",
-            }}
-          >
-            {share.label}
-          </div>
-        </KhmerReveal>
+      {/* label as a glass button (client 2026-12-10): blurred backdrop, gradient stroke, soft glow, pulsing dot */}
+      <div style={{ position: "absolute", left: G.cx - 460, top: G.cy + 56, width: 920, display: "flex", justifyContent: "center" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 20,
+            padding: "14px 42px 18px 30px",
+            borderRadius: 999,
+            border: "2px solid transparent",
+            background:
+              "linear-gradient(135deg, rgba(20,70,90,0.55), rgba(8,32,42,0.35)) padding-box, " +
+              `linear-gradient(120deg, ${MOC.cyanLight}, rgba(255,255,255,0.25) 50%, ${MOC.cyan}) border-box`,
+            backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
+            boxShadow: "0 0 34px rgba(47,195,242,0.28), inset 0 1px 0 rgba(255,255,255,0.18)",
+            opacity: Math.min(1, labelIn * 1.4),
+            transform: `translateY(${(1 - labelIn) * 26}px) scale(${0.9 + 0.1 * labelIn})`,
+          }}
+        >
+          <span style={{ position: "relative", width: 14, height: 14, flex: "none" }}>
+            <span
+              style={{
+                position: "absolute",
+                inset: -8 * pulse,
+                borderRadius: "50%",
+                background: MOC.cyan,
+                opacity: 0.35 * (1 - pulse),
+              }}
+            />
+            <span
+              style={{ position: "absolute", inset: 0, borderRadius: "50%", background: MOC.cyan, boxShadow: `0 0 12px ${MOC.cyan}` }}
+            />
+          </span>
+          <KhmerReveal at={labelAt + 4}>
+            <span style={{ fontFamily: FONT.body, fontWeight: 600, fontSize: 36, color: MOC.white, lineHeight: 1.5, whiteSpace: "nowrap" }}>
+              {share.label}
+            </span>
+          </KhmerReveal>
+        </div>
       </div>
     </AbsoluteFill>
   );

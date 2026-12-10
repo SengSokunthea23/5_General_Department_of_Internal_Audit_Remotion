@@ -3,3 +3,4 @@ export * from "./BrandBackground";
 export * from "./ColumnHeader";
 export * from "./KhmerReveal";
 export * from "./Rich";
+export * from "./CitySkyline";

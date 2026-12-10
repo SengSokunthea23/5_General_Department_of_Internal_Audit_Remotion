@@ -6,7 +6,7 @@
  * convention (FF = frame @ 25 fps) and converted with tc(). Cue times are stored RELATIVE to the
  * scene start. validateScenes() runs at load time and stops the render if anything overlaps.
  *
- * Text markup: {cyan}  [red]  "\n" = line break at a word boundary.
+ * Text markup: {cyan}  [red]  <azure>  "\n" = line break at a word boundary.
  */
 import type { BackgroundVariant } from "../components/primitives/BrandBackground";
 import type { DirectionData } from "../components/cards/DirectionStep";
@@ -156,11 +156,14 @@ const S8_COMPLIANCE: Scene = {
   transitionIn: { type: "slide" },
   data: {
     title: "ការតាមដានការអនុវត្តច្បាប់\nនិងលិខិតបទដ្ឋានគតិយុត្ត",
-    period: { text: "លើ ១៣ អង្គភាព", at: at(S8, "00:03:10,595") }, // "បានចំនួន ១៣អង្គភាព"
-    total: { label: "អនុសាសន៍សរុប", value: 24 }, // 00:03:11,769
-    done: { label: "អនុវត្តពេញលេញ", value: 18 }, // 00:03:14,946 "... ស្មើនឹង៧៥%"
-    remaining: { label: "បន្តអនុវត្តកែលម្អបន្ថែម", value: 6 }, // 00:03:17,777
-    cues: { total: at(S8, "00:03:11,769"), done: at(S8, "00:03:14,946"), remaining: at(S8, "00:03:17,777") },
+    // client 2026-12-10: "លើ ១៣ អង្គភាព" appears right after the card starts (the SRT cue 00:03:10,595 was late);
+    // all other elements keep their SRT cues
+    period: { text: "លើ ១៣ អង្គភាព", at: 10 },
+    total: { label: "អនុសាសន៍សរុប", value: 24 },
+    done: { label: "អនុវត្តពេញលេញ", value: 18 }, // "... ស្មើនឹង៧៥%"
+    remaining: { label: "បន្តអនុវត្តកែលម្អបន្ថែម", value: 6 },
+    // client 2026-12-10: start at 03:11:00 and run continuously (tiles appear ≈30 f → cyan fill ≈32 f → red)
+    cues: { total: at(S8, "03:11:00"), done: at(S8, "03:11:00") + 32, remaining: at(S8, "03:11:00") + 62 },
   },
 };
 
@@ -218,7 +221,7 @@ const S11_1266: Scene = {
   data: {
     index: "០២",
     kicker: { text: "ការងារប្រព័ន្ធទូរស័ព្ទសាធារណៈ" },
-    headline: { text: "ក្រសួងពាណិជ្ជកម្ម [១២៦៦]", at: at(S11, "00:04:03,612") },
+    headline: { text: "ក្រសួងពាណិជ្ជកម្ម <១២៦៦>", at: at(S11, "00:04:03,612") }, // client 2026-12-10: call-centre azure
   },
 };
 

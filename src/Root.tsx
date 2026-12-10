@@ -13,7 +13,7 @@ export const RemotionRoot: React.FC = () => (
       id="GDIA-Broll"
       component={GdiaBroll}
       durationInFrames={DURATION_IN_FRAMES}
-      fps={FPS}
+      fps={25}
       width={WIDTH}
       height={HEIGHT}
       defaultProps={defaultProps}

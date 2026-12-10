@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, interpolateColors, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CLAMP, FONT, MOC, MOTION, TYPE } from "../../theme/tokens";
 import { KhmerReveal } from "../primitives/KhmerReveal";
 
@@ -28,6 +28,8 @@ const W = 1920;
 const PARENT = { y: 250, w: 860, h: 120 };
 const BUS_Y = 520;
 const CHILD = { y: 600, w: 520, h: 250, gap: 60 };
+/** height of one name line (TYPE.h3 × line-height 1.5) */
+const NAME_LINE = Math.round(TYPE.h3 * 1.5);
 
 const Emph: React.FC<{ text: string }> = ({ text }) => (
   <>
@@ -170,27 +172,42 @@ export const OrgDiagram: React.FC<{ data: OrgData; dur: number }> = ({ data, dur
               textAlign: "center",
             }}
           >
+            {/* tag: starts large, white and centred (same as a node without a name); when the name is
+                spoken it shrinks, turns cyan and is pushed up by the name growing in underneath */}
             <div
               style={{
                 fontFamily: FONT.headline,
                 fontWeight: 600,
-                fontSize: c.name ? TYPE.label + 2 : TYPE.h3 + 4,
-                color: c.name ? MOC.cyanLight : MOC.white,
+                fontSize: interpolate(named, [0, 1], [TYPE.h3 + 4, TYPE.label + 2]),
+                color: interpolateColors(named, [0, 1], [MOC.white, MOC.cyanLight]),
                 lineHeight: 1.5,
-                marginBottom: c.name ? 8 : 0,
-                transform: `translateY(${c.name ? (1 - named) * 34 : 0}px)`,
+                whiteSpace: "nowrap",
               }}
             >
               {c.tag}
             </div>
             {c.name && c.nameAt !== undefined && (
-              <KhmerReveal at={c.nameAt}>
-                {c.name.map((l, k) => (
-                  <div key={k} style={{ fontFamily: FONT.headline, fontWeight: 700, fontSize: TYPE.h3, color: MOC.white, lineHeight: 1.5 }}>
-                    {l}
+              <div style={{ height: named * (c.name.length * NAME_LINE + 8), marginTop: 0, overflow: named < 1 ? "hidden" : undefined }}>
+                <KhmerReveal at={c.nameAt}>
+                  <div style={{ paddingTop: 8 }}>
+                    {c.name.map((l, k) => (
+                      <div
+                        key={k}
+                        style={{
+                          fontFamily: FONT.headline,
+                          fontWeight: 700,
+                          fontSize: TYPE.h3,
+                          color: MOC.white,
+                          lineHeight: 1.5,
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {l}
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </KhmerReveal>
+                </KhmerReveal>
+              </div>
             )}
           </div>
         );

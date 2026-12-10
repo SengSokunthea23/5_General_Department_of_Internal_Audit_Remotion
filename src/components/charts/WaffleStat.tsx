@@ -37,32 +37,85 @@ export const WaffleStat: React.FC<{ data: StatisticData; dur: number }> = ({ dat
     { at: cues.remaining, color: MOC.red, label: remaining.label, value: remaining.value, valueColor: MOC.red },
   ];
 
+  // ── anticipation (client 2026-12-10): while waiting for the first cue, a skeleton "loading" state
+  // (ghost tiles + placeholders with a sweeping shimmer) shows that information is about to appear.
+  const waiting = cues.total > 30;
+  const sweep = ((frame * 16) % (gridW + 520)) - 260; // shimmer band position, px from the grid's left edge
+  const shimmer = (base: string, localX: number) =>
+    `linear-gradient(105deg, rgba(255,255,255,0) ${localX - 110}px, rgba(255,255,255,0.85) ${localX}px, rgba(255,255,255,0) ${localX + 110}px), ${base}`;
+  const skeletonIn = waiting ? e(16, 16) : 0;
+  const placeholder = (width: number, height: number, until: number, offsetX: number, radius = height / 2): React.CSSProperties => ({
+    position: "absolute",
+    left: 0,
+    top: "50%",
+    width,
+    height,
+    marginTop: -height / 2,
+    borderRadius: radius,
+    background: shimmer(MOC.cyanMist, sweep - offsetX),
+    border: "1.5px solid rgba(11,143,196,0.22)",
+    opacity: skeletonIn * (1 - e(until - 4, 8)),
+  });
+
   return (
     <AbsoluteFill style={{ opacity: textOut }}>
       {/* left: header + calculated percentage + legend */}
       <div style={{ position: "absolute", left: 190, top: 170, width: 720 }}>
         <ColumnHeader title={data.title} pill={data.period} width={720} titleSize={52} />
-        <div style={{ marginTop: 18, height: 200, opacity: e(cues.done, 10) }}>
-          <GradientText style={{ fontFamily: FONT.headline, fontWeight: 700, fontSize: 190, lineHeight: 1.05 }}>
-            {kh(Math.round(e(cues.done, 30) * pct))}%
-          </GradientText>
+        <div style={{ marginTop: 18, height: 200, position: "relative" }}>
+          {waiting && <div style={placeholder(380, 130, cues.done, 0, 30)} />}
+          <div style={{ opacity: e(cues.done, 10) }}>
+            <GradientText style={{ fontFamily: FONT.headline, fontWeight: 700, fontSize: 190, lineHeight: 1.05 }}>
+              {kh(Math.round(e(cues.done, 30) * pct))}%
+            </GradientText>
+          </div>
         </div>
         <div>
           {legend.map((l, i) => (
-            <KhmerReveal key={i} at={l.at}>
-              <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "6px 0" }}>
-                <span style={{ width: 22, height: 22, borderRadius: 6, background: l.color, flex: "none" }} />
-                <span style={{ fontFamily: FONT.body, fontWeight: 500, fontSize: 32, color: MOC.inkSoft, lineHeight: 1.55 }}>
-                  {l.label}
-                </span>
-                <span style={{ fontFamily: FONT.headline, fontWeight: 700, fontSize: 40, color: l.valueColor, marginLeft: "auto" }}>
-                  {kh(l.value)}
-                </span>
-              </div>
-            </KhmerReveal>
+            <div key={i} style={{ position: "relative" }}>
+              {waiting && <div style={placeholder(i === 2 ? 600 : 520 - i * 60, 22, l.at, 40 + i * 30)} />}
+              <KhmerReveal at={l.at}>
+                <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "6px 0" }}>
+                  <span style={{ width: 22, height: 22, borderRadius: 6, background: l.color, flex: "none" }} />
+                  <span style={{ fontFamily: FONT.body, fontWeight: 500, fontSize: 32, color: MOC.inkSoft, lineHeight: 1.55 }}>
+                    {l.label}
+                  </span>
+                  <span style={{ fontFamily: FONT.headline, fontWeight: 700, fontSize: 40, color: l.valueColor, marginLeft: "auto" }}>
+                    {kh(l.value)}
+                  </span>
+                </div>
+              </KhmerReveal>
+            </div>
           ))}
         </div>
       </div>
+
+      {/* right: ghost tiles (skeleton) — ripple in diagonally, breathe, shimmer, then give way to the real tiles */}
+      {waiting &&
+        Array.from({ length: total.value }, (_, i) => {
+          const r = Math.floor(i / COLS);
+          const c = i % COLS;
+          const ghostIn = e(14 + (r + c) * 2.5, 14);
+          const ghostOut = e(cues.total + i * 1.2 - 2, 8);
+          const breathe = 1 + 0.025 * Math.sin((frame / 25) * Math.PI * 1.4 - (r + c) * 0.55);
+          return (
+            <div
+              key={`g${i}`}
+              style={{
+                position: "absolute",
+                left: gx + c * (TILE + GAP),
+                top: gy + r * (TILE + GAP),
+                width: TILE,
+                height: TILE,
+                borderRadius: 22,
+                background: shimmer(MOC.cyanMist, sweep - c * (TILE + GAP) - r * 46),
+                border: "1.5px solid rgba(11,143,196,0.22)",
+                opacity: ghostIn * (1 - ghostOut),
+                transform: `scale(${(0.85 + 0.15 * ghostIn) * breathe})`,
+              }}
+            />
+          );
+        })}
 
       {/* right: unit grid */}
       {Array.from({ length: total.value }, (_, i) => {

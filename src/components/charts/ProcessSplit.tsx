@@ -90,12 +90,21 @@ export const ProcessSplit: React.FC<{ data: ProcessData; dur: number }> = ({ dat
                   fontWeight: 700,
                   fontSize: 120,
                   lineHeight: 1.1,
-                  color: "transparent",
-                  WebkitTextStroke: "2.5px rgba(255,255,255,0.9)",
                   letterSpacing: 4,
+                  // solid fill (client 2026-12-10: outline-only was hard to read)
+                  filter: "drop-shadow(0 10px 24px rgba(4,7,7,0.25))",
                 }}
               >
-                {titleSub}
+                <span
+                  style={{
+                    background: `linear-gradient(180deg, ${MOC.white} 0%, ${MOC.white} 45%, ${MOC.cyanMist} 100%)`,
+                    WebkitBackgroundClip: "text",
+                    backgroundClip: "text",
+                    color: "transparent",
+                  }}
+                >
+                  {titleSub}
+                </span>
               </div>
             </KhmerReveal>
           )}

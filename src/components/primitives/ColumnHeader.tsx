@@ -90,7 +90,14 @@ export const ColumnHeader: React.FC<{
   );
 };
 
-/** A label/value row under the header. */
+/** Size of every number in a ValueRow — one size for all rows so the column reads as a clean table. */
+const ROW_VALUE_SIZE = TYPE.h2 + 8;
+
+/**
+ * A label/value row under the header.
+ * All values share one size, a fixed-width right-aligned box and vertical centring, so they line up
+ * exactly; `strong` only adds weight to the label (emphasis is carried by colour, not size).
+ */
 export const ValueRow: React.FC<{
   at: number;
   label: string;
@@ -103,9 +110,9 @@ export const ValueRow: React.FC<{
     <div
       style={{
         display: "flex",
-        alignItems: "baseline",
+        alignItems: "center",
         justifyContent: "space-between",
-        padding: "16px 0 12px",
+        height: 96,
         borderBottom: `1.5px solid ${MOC.track}`,
       }}
     >
@@ -116,15 +123,26 @@ export const ValueRow: React.FC<{
           gap: 16,
           fontFamily: FONT.body,
           fontSize: TYPE.body + 2,
-          fontWeight: 500,
-          color: MOC.inkSoft,
+          fontWeight: strong ? 600 : 500,
+          color: strong ? MOC.ink : MOC.inkSoft,
           lineHeight: 1.6,
         }}
       >
         {dot && <span style={{ width: 16, height: 16, borderRadius: 4, background: dot, flex: "none" }} />}
         {label}
       </span>
-      <span style={{ fontFamily: FONT.headline, fontSize: strong ? TYPE.h1 : TYPE.h2 + 6, fontWeight: 700, color, lineHeight: 1.2 }}>
+      <span
+        style={{
+          width: 160,
+          textAlign: "right",
+          fontFamily: FONT.headline,
+          fontSize: ROW_VALUE_SIZE,
+          fontWeight: 700,
+          color,
+          lineHeight: 1,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
         {value}
       </span>
     </div>

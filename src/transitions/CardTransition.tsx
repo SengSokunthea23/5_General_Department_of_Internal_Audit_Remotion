@@ -1,6 +1,6 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CLAMP, LAYOUT, MOC, MOTION, logoHoleMask } from "../theme/mocTheme";
+import { CLAMP, LAYOUT, MOC, MOTION, logoHoleMask } from "../theme/tokens";
 
 /**
  * MOC transition library — in/out of full-screen cards over the continuous footage.
@@ -42,8 +42,7 @@ export const CardTransition: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const { width: W, height: H } = LAYOUT;
-  const e = (start: number, len: number, easing = MOTION.easeOut) =>
-    interpolate(frame - start, [0, len], [0, 1], { ...CLAMP, easing });
+  const e = (start: number, len: number, easing = MOTION.easeOut) => interpolate(frame - start, [0, len], [0, 1], { ...CLAMP, easing });
 
   const p = e(0, inFrames);
   let clipPath: string | undefined;

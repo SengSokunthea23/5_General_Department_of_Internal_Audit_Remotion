@@ -8,15 +8,15 @@
  *
  * Text markup: {cyan}  [red]  "\n" = line break at a word boundary.
  */
-import type { BackgroundVariant } from "../components/moc/BrandBackground";
-import type { DirectionData } from "../components/moc/DirectionStep";
-import type { HeroData } from "../components/moc/HeroNumber";
-import type { InfoData } from "../components/moc/InfoCard";
-import type { OrgData } from "../components/moc/OrgDiagram";
-import type { ProcessData } from "../components/moc/ProcessCount";
-import type { SectionData } from "../components/moc/SectionTitle";
-import type { StatisticData } from "../components/moc/Statistic";
-import { DURATION_IN_FRAMES } from "../config";
+import type { BackgroundVariant } from "../components/primitives/BrandBackground";
+import type { DirectionData } from "../components/cards/DirectionStep";
+import type { HeroData } from "../components/charts/HeroNumber";
+import type { InfoData } from "../components/cards/InfoCard";
+import type { OrgData } from "../components/cards/OrgDiagram";
+import type { ProcessData } from "../components/charts/ProcessCount";
+import type { SectionData } from "../components/cards/SectionTitle";
+import type { StatisticData } from "../components/charts/Statistic";
+import { DURATION_IN_FRAMES } from "../config/video";
 import { PUSH_FRAMES, type TransitionIn, type TransitionOut } from "../transitions/CardTransition";
 import { tc } from "../utils/timecode";
 
@@ -29,7 +29,7 @@ type Base = {
   transitionOut?: TransitionOut;
 };
 /**
- * Scene kinds (component library, src/components/moc):
+ * Scene kinds (component library, src/components/{cards,charts}):
  *  section → SectionTitle   statistic → Statistic (ring)   waffle → WaffleStat   tiles → StatusTiles
  *  hero → HeroNumber        bignumber → BigNumber          gauge → GaugeStat     columns → ColumnChart
  *  info → InfoCard          org → OrgDiagram               process → ProcessCount  processline → ProcessLine
@@ -356,7 +356,8 @@ export const validateScenes = (scenes: Scene[]) => {
       if (!pushPair || scenes[i - 1].to - s.from !== PUSH_FRAMES) throw new Error(`${scenes[i - 1].id} overlaps ${s.id}`);
     }
     const dur = s.to - s.from;
-    const cues = JSON.stringify(s.data).match(/"(at|valueAt|countAt|childrenAt|summaryAt|nameAt|labelAt|total|done|remaining)":(-?\d+)/g) ?? [];
+    const cues =
+      JSON.stringify(s.data).match(/"(at|valueAt|countAt|childrenAt|summaryAt|nameAt|labelAt|total|done|remaining)":(-?\d+)/g) ?? [];
     for (const c of cues) {
       const v = Number(c.split(":")[1]);
       // "total/done/remaining" also appear as objects; only numeric matches reach here

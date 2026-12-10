@@ -1,27 +1,53 @@
 # GDIA 2026 — MOC Remotion edit
 
 Remotion project for the General Department of Internal Audit (អគ្គនាយកដ្ឋានសវនកម្មផ្ទៃក្នុង) video, MOC Assembly 2026.
+Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 
 ## Setup
 
 1. `npm install`
-2. The source footage is **not in this repository** (≈4 GB). Copy `GDIA_Broll_Edit.mp4` (Version 2, 1920×1080, 25 fps, 455.28 s) into:
-   - `public/` — used by Remotion Studio
-   - `render-public/` — used by `scripts/render-stills.mjs` and `--public-dir=render-public` renders
-3. `npm run dev` — Remotion Studio (main composition `GDIA-Broll`, one review composition per scene in the **Scenes** folder)
+2. The source footage is **not in this repository** (≈4 GB). Put `GDIA_Broll_Edit.mp4` (Version 2, 455.28 s) at
+   `public/footage/GDIA_Broll_Edit.mp4`.
+3. `npm run dev` — Remotion Studio: main composition `GDIA-Broll`, plus one review composition per scene in the **Scenes** folder.
 
-## Render
+## Scripts
 
-- Full video: `npm run render` (output in `out/`)
-- Stills of chosen scenes: `node scripts/render-stills.mjs S07-Recommendations-89 S12-Calls-868@300`
+| Command                                                    | What it does                                                     |
+| ---------------------------------------------------------- | ---------------------------------------------------------------- |
+| `npm run dev`                                              | Remotion Studio                                                  |
+| `npm run render`                                           | Full video → `out/GDIA_Broll_Final.mp4`                          |
+| `npm run render:preview`                                   | Half-size quick render → `out/GDIA_Broll_Preview.mp4`            |
+| `npm run stills -- S07-Recommendations-89 GDIA-Broll@7650` | PNG stills → `renders/scenes/` (cleans its temp files when done) |
+| `npm run check`                                            | Typecheck + formatting check                                     |
+| `npm run format`                                           | Format every file with Prettier                                  |
 
-## Where things live
+## Project structure
 
-| Path | Contents |
-|---|---|
-| `src/data/scenes.ts` | Every on-screen graphic: text, numbers and SRT-based times (single source of truth) |
-| `src/theme/mocTheme.ts` | MOC colors, gradients, type scale, motion constants |
-| `src/components/moc/` | Reusable graphics (ring, waffle, tiles, gauge, column chart, org diagram, …) |
-| `src/transitions/CardTransition.tsx` | Transition library (globe, wave, rise, slide, dissolve, wipe) |
-| `documentation/` | Creative plan, pilot review, scene & transition map |
-| `backups/` | Previous card system (v1) |
+```
+src/
+├─ index.ts, Root.tsx          entry point and composition registry
+├─ config/video.ts             source video, fps, size, duration, default volume
+├─ theme/                      tokens.ts (MOC colors, gradients, type, motion) · fonts.ts
+├─ data/scenes.ts              ★ every on-screen graphic: text, numbers, SRT-based times + validation
+├─ compositions/               GdiaBroll (main) · ScenePreview (one scene with footage around it)
+├─ scenes/                     SceneCard (background + graphic + transition) · SceneLayer
+├─ components/
+│  ├─ charts/                  Statistic (ring), WaffleStat, StatusTiles, GaugeStat, ColumnChart, BigNumber, …
+│  ├─ cards/                   SectionTitle, InfoCard, OrgDiagram, DirectionStep
+│  └─ primitives/              BrandBackground, ColumnHeader, KhmerReveal, Rich (text markup)
+├─ transitions/CardTransition  globe · wave · rise · slide · push · dissolve · wipe
+└─ utils/                      timecode (HH:MM:SS:FF ⇄ frames) · khmer (Khmer digits)
+public/footage/                source video (not in git)
+scripts/render-stills.mjs      still renderer (one shared bundle)
+docs/                          creative plan, pilot review, scene & transition map
+```
+
+## Editing guide
+
+- **Change text, numbers or timing:** edit `src/data/scenes.ts` only. Times are written as in the SRT (`"00:01:37,320"`) or as `MM:SS:FF` (`"01:53:04"`, FF = frame). `validateScenes()` stops the render if scenes overlap, a cue falls outside its card, or numbers don't add up.
+- **Change colors or type sizes:** `src/theme/tokens.ts`.
+- **Text markup:** `{text}` = MOC cyan, `[text]` = MOC red, `\n` = line break at a word boundary.
+
+## History
+
+The previous card system (v1) is kept in git: tag `archive/v1-cards`.

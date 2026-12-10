@@ -2,14 +2,17 @@
   "name": "gdia-broll-edit",
   "version": "1.0.0",
   "private": true,
-  "description": "Remotion project for GDIA B-roll edit (MOC Assembly 2026)",
+  "description": "Remotion project — GDIA (General Department of Internal Audit) video, MOC Assembly 2026",
   "scripts": {
     "dev": "remotion studio",
     "render": "remotion render GDIA-Broll out/GDIA_Broll_Final.mp4",
     "render:preview": "remotion render GDIA-Broll out/GDIA_Broll_Preview.mp4 --scale=0.5 --crf=28",
-    "still": "remotion still GDIA-Broll out/still.png --frame=100",
-    "upgrade": "remotion upgrade",
-    "typecheck": "tsc --noEmit"
+    "stills": "node scripts/render-stills.mjs",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "npm run typecheck && npm run format:check",
+    "upgrade": "remotion upgrade"
   },
   "dependencies": {
     "@remotion/cli": "4.0.549",
@@ -21,6 +24,7 @@
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "prettier": "3.10.2",
     "typescript": "^7.0.2"
   },
   "allowScripts": {

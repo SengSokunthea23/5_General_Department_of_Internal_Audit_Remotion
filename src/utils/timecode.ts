@@ -1,4 +1,4 @@
-import { FPS } from "../config";
+import { FPS } from "../config/video";
 
 /**
  * Timecode → frame (25 fps, non-drop-frame — verified from the source).

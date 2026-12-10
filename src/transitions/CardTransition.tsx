@@ -21,8 +21,15 @@ export type TransitionIn =
   | { type: "wave"; amplitude?: number; waves?: number }
   | { type: "line"; y?: number }
   | { type: "rise" }
-  | { type: "slide" };
-export type TransitionOut = "dissolve" | "wipe";
+  | { type: "slide" }
+  | { type: "push" };
+/**
+ * push — connected slide: the outgoing card moves out to the left while the next card
+ * (transitionIn "push", starting PUSH_FRAMES earlier) moves in from the right, in lock-step.
+ */
+export type TransitionOut = "dissolve" | "wipe" | "push";
+export const PUSH_FRAMES = 16;
+const pushEase = MOTION.easeInOut;
 
 export const CardTransition: React.FC<{
   dur: number;
@@ -104,6 +111,8 @@ export const CardTransition: React.FC<{
         </svg>
       );
     }
+  } else if (tin.type === "push") {
+    shift = (1 - interpolate(frame, [0, PUSH_FRAMES], [0, 1], { ...CLAMP, easing: pushEase })) * W;
   } else if (tin.type === "slide" && p < 1) {
     clipPath = `inset(0 0 0 ${(1 - p) * 100}%)`;
     shift = (1 - p) * 60;
@@ -112,9 +121,13 @@ export const CardTransition: React.FC<{
   let opacity = 1;
   if (tout === "dissolve") {
     opacity = interpolate(frame, [dur - outFrames, dur], [1, 0], { ...CLAMP, easing: MOTION.easeIn });
-  } else {
+  } else if (tout === "wipe") {
     const w = interpolate(frame, [dur - outFrames - 4, dur], [0, 1], { ...CLAMP, easing: MOTION.easeInOut });
     if (w > 0) clipPath = `inset(0 0 0 ${w * 100}%)`;
+  } else {
+    // push out to the left, same timing/easing as the incoming push
+    const q = interpolate(frame, [dur - PUSH_FRAMES, dur], [0, 1], { ...CLAMP, easing: pushEase });
+    if (q > 0) shift = -q * W;
   }
 
   const hole = logoHoleMask();

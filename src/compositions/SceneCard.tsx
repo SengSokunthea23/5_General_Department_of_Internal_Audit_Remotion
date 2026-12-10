@@ -37,7 +37,7 @@ const GLOBE: Record<Scene["kind"], { x: number; y: number; r: number }> = {
 const Graphic: React.FC<{ scene: Scene; dur: number }> = ({ scene, dur }) => {
   switch (scene.kind) {
     case "section":
-      return <SectionTitle data={scene.data} dur={dur} />;
+      return <SectionTitle data={scene.data} dur={dur} fadeOut={scene.transitionOut !== "push"} />;
     case "statistic":
       return <Statistic data={scene.data} dur={dur} />;
     case "waffle":

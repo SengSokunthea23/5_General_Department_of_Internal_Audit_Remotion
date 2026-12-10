@@ -17,7 +17,7 @@ import type { ProcessData } from "../components/moc/ProcessCount";
 import type { SectionData } from "../components/moc/SectionTitle";
 import type { StatisticData } from "../components/moc/Statistic";
 import { DURATION_IN_FRAMES } from "../config";
-import type { TransitionIn, TransitionOut } from "../transitions/CardTransition";
+import { PUSH_FRAMES, type TransitionIn, type TransitionOut } from "../transitions/CardTransition";
 import { tc } from "../utils/timecode";
 
 type Base = {
@@ -44,8 +44,8 @@ export type Scene =
   | (Base & { kind: "process" | "processline"; data: ProcessData })
   | (Base & { kind: "direction"; data: DirectionData });
 
-/** cue relative to a scene start */
-const at = (from: number, code: string) => tc(code) - from;
+/** cue relative to a scene start; a cue spoken just before the card starts shows immediately (0) */
+const at = (from: number, code: string) => Math.max(0, tc(code) - from);
 
 const CHAPTER_IN: TransitionIn = { type: "rise" }; // client 2026-12-09: chapters pop up from the bottom
 const STAT_IN: TransitionIn = { type: "globe", cx: 560, cy: 560 };
@@ -68,12 +68,12 @@ const S2_DECREE: Scene = {
 };
 
 // ── S4 · Structure — 00:01:34,680 → 01:49.10 ───────────────────────────────────
-const S4 = tc("00:01:34,680"); // "អគ្គនាយកដ្ឋានសវនកម្មផ្ទៃក្នុងមាន"
+const S4 = tc("00:01:34:08"); // client timing 2026-12-10
 const S4_STRUCTURE: Scene = {
   id: "S04-Structure",
   kind: "org",
   from: S4,
-  to: tc("01:49.10"),
+  to: tc("00:01:49:02"), // client timing 2026-12-10
   background: "dark",
   transitionIn: { type: "wave" },
   data: {
@@ -93,8 +93,8 @@ const S4_STRUCTURE: Scene = {
 const S5_RESULTS: Scene = {
   id: "S05-Chapter-Results",
   kind: "section",
-  from: tc("01:49.12"),
-  to: tc("01:55.10"),
+  from: tc("01:53:04"), // client timing 2026-12-10
+  to: tc("01:55:08"),
   background: "dark",
   transitionIn: CHAPTER_IN,
   transitionOut: "wipe",
@@ -112,7 +112,7 @@ const S6_AUDIT: Scene = {
   id: "S06-Audit-13",
   kind: "bignumber",
   from: S6,
-  to: tc("02:29.10"), // next sentence starts 00:02:27,800; number is spoken at 00:02:26,208
+  to: tc("02:29:12"), // client timing 2026-12-10 (number spoken at 00:02:26,208)
   background: "gradient",
   transitionIn: { type: "globe", cx: 960, cy: 700 },
   data: {
@@ -130,7 +130,7 @@ const S7_RECOMMENDATIONS: Scene = {
   id: "S07-Recommendations-89",
   kind: "statistic",
   from: S7,
-  to: tc("02:48.15"),
+  to: tc("02:49:05"), // client timing 2026-12-10
   background: "light",
   transitionIn: STAT_IN,
   data: {
@@ -144,12 +144,12 @@ const S7_RECOMMENDATIONS: Scene = {
 };
 
 // ── S8 · Legal compliance 75 % — 03:08.00 → 03:21.15 ───────────────────────────
-const S8 = tc("03:08.00");
+const S8 = tc("03:07:18"); // client timing 2026-12-10
 const S8_COMPLIANCE: Scene = {
   id: "S08-Compliance-75",
   kind: "waffle",
   from: S8,
-  to: tc("03:21.15"),
+  to: tc("03:22:00"),
   background: "light",
   transitionIn: { type: "slide" },
   data: {
@@ -163,12 +163,12 @@ const S8_COMPLIANCE: Scene = {
 };
 
 // ── S9 · Complaints — 03:24.15 → 03:34.15 ──────────────────────────────────────
-const S9 = tc("03:24.15");
+const S9 = tc("03:25:04"); // client timing 2026-12-10
 const S9_COMPLAINTS: Scene = {
   id: "S09-Complaints",
   kind: "tiles",
   from: S9,
-  to: tc("03:34.15"),
+  to: tc("03:35:00"),
   background: "dark",
   transitionIn: { type: "wave" },
   data: {
@@ -204,12 +204,12 @@ const S10_SOP: Scene = {
 };
 
 // ── S11 · Chapter 02 Call Center 1266 — 03:59.06 → 04:05.10 ────────────────────
-const S11 = tc("03:59.06");
+const S11 = tc("04:00:21"); // client timing 2026-12-10
 const S11_1266: Scene = {
   id: "S11-Chapter-1266",
   kind: "section",
   from: S11,
-  to: tc("04:05.10"),
+  to: tc("04:05:19"),
   background: "dark",
   transitionIn: CHAPTER_IN,
   transitionOut: "wipe",
@@ -226,7 +226,7 @@ const S12_CALLS: Scene = {
   id: "S12-Calls-868",
   kind: "gauge",
   from: S12,
-  to: tc("04:25.15"),
+  to: tc("04:26:15"), // client timing 2026-12-10
   background: "dark",
   transitionIn: { type: "globe", cx: 1390, cy: 650 },
   data: {
@@ -246,12 +246,12 @@ const S12_CALLS: Scene = {
 };
 
 // ── S13 · Chapter 03 Training — 04:38.13 → 04:43.15 ────────────────────────────
-const S13 = tc("04:38.13");
+const S13 = tc("04:40:24"); // client timing 2026-12-10
 const S13_TRAINING: Scene = {
   id: "S13-Chapter-Training",
   kind: "section",
   from: S13,
-  to: tc("04:43.15"),
+  to: tc("04:43:22"),
   background: "dark",
   transitionIn: CHAPTER_IN,
   transitionOut: "wipe",
@@ -263,12 +263,12 @@ const S13_TRAINING: Scene = {
 };
 
 // ── S14 · 48 trainings — 04:49.00 → 05:02.10 ───────────────────────────────────
-const S14 = tc("04:49.00");
+const S14 = tc("04:50:13"); // client timing 2026-12-10
 const S14_TRAINING: Scene = {
   id: "S14-Training-48",
   kind: "columns",
   from: S14,
-  to: tc("05:02.10"),
+  to: tc("05:02:12"),
   background: "light",
   transitionIn: { type: "wave" },
   data: {
@@ -285,15 +285,15 @@ const S14_TRAINING: Scene = {
   },
 };
 
-// ── S15 · Chapter 04 Directions — 05:02.15 → 05:06.14 ──────────────────────────
+// ── S15 · Chapter 04 Directions — 05:04:02 → 05:06:14, pushes straight into Direction 1 ──
 const S15_DIRECTIONS: Scene = {
   id: "S15-Chapter-Directions",
   kind: "section",
-  from: tc("05:02.15"),
-  to: tc("05:06.14"),
+  from: tc("05:04:02"), // client timing 2026-12-10
+  to: tc("05:06:14"),
   background: "dark",
   transitionIn: CHAPTER_IN,
-  transitionOut: "wipe",
+  transitionOut: "push", // client 2026-12-10: connected slide into Direction 1
   data: {
     index: "០៤",
     kicker: { text: "ទិសដៅការងារជាយុទ្ធសាស្ត្រ" }, // 00:05:02,600
@@ -316,10 +316,12 @@ const DIRECTIONS: { from: string; to: string; lines: [string, string] }[] = [
 const S16_DIRECTIONS: Scene[] = DIRECTIONS.map((d, i) => ({
   id: `S16-Direction-${i + 1}`,
   kind: "direction",
-  from: tc(d.from),
+  // Direction 1 starts PUSH_FRAMES early so it slides in together with the chapter sliding out;
+  // it is fully on screen exactly at 05:06:14, when the chapter card ends.
+  from: tc(d.from) - (i === 0 ? PUSH_FRAMES : 0),
   to: tc(d.to),
   background: "light",
-  transitionIn: { type: "slide" },
+  transitionIn: i === 0 ? { type: "push" } : { type: "slide" },
   data: { step: i + 1, of: DIRECTIONS.length, lines: d.lines },
 }));
 
@@ -348,7 +350,11 @@ export const validateScenes = (scenes: Scene[]) => {
     ids.add(s.id);
     if (s.to <= s.from) throw new Error(`${s.id}: ends before it starts`);
     if (s.from < 0 || s.to > DURATION_IN_FRAMES) throw new Error(`${s.id}: outside the video`);
-    if (i > 0 && scenes[i - 1].to > s.from) throw new Error(`${scenes[i - 1].id} overlaps ${s.id}`);
+    if (i > 0 && scenes[i - 1].to > s.from) {
+      // the only allowed overlap: a connected push (prev pushes out while this pushes in)
+      const pushPair = scenes[i - 1].transitionOut === "push" && s.transitionIn.type === "push";
+      if (!pushPair || scenes[i - 1].to - s.from !== PUSH_FRAMES) throw new Error(`${scenes[i - 1].id} overlaps ${s.id}`);
+    }
     const dur = s.to - s.from;
     const cues = JSON.stringify(s.data).match(/"(at|valueAt|countAt|childrenAt|summaryAt|nameAt|labelAt|total|done|remaining)":(-?\d+)/g) ?? [];
     for (const c of cues) {

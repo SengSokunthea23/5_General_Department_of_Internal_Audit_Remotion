@@ -48,3 +48,25 @@ No line chart: the source gives totals only, no time series — a line would req
 - `validateScenes()`: unique ids, no overlaps, all scenes inside 0–11,382, every cue inside its card.
 - `Statistic`: completed + remaining = total; percentage calculated (89 %, 75 %); complaints show no %.
 - `HeroNumber`: breakdown 9 + 21 + 18 = 48.
+
+## Client timing changes (2026-12-10) — these override the table above
+
+Format MM:SS:FF (FF = frame @ 25 fps).
+
+| Scene | Before | Now |
+|---|---|---|
+| S4 Org diagram | 01:34:17 → 01:49:10 | **01:34:08 → 01:49:02** |
+| S5 Chapter ០១ | 01:49:12 → 01:55:10 | **01:53:04 → 01:55:08** |
+| S6 ១៣ សវនដ្ឋាន | 02:21:10 → 02:29:10 | 02:21:10 → **02:29:12** |
+| S7 ៨៩% | 02:36:10 → 02:48:15 | 02:36:10 → **02:49:05** |
+| S8 ៧៥% | 03:08:00 → 03:21:15 | **03:07:18 → 03:22:00** |
+| S9 Complaints | 03:24:15 → 03:34:15 | **03:25:04 → 03:35:00** |
+| S11 Chapter ០២ | 03:59:06 → 04:05:10 | **04:00:21 → 04:05:19** |
+| S12 ៨៦៨ | 04:14:00 → 04:25:15 | 04:14:00 → **04:26:15** |
+| S13 Chapter ០៣ | 04:38:13 → 04:43:15 | **04:40:24 → 04:43:22** |
+| S14 ៤៨ | 04:49:00 → 05:02:10 | **04:50:13 → 05:02:12** |
+| S15 Chapter ០៤ | 05:02:15 → 05:06:14 | **05:04:02 → 05:06:14**, exits with a **connected push** into Direction ០១ |
+
+- **Connected push (S15 → Direction ០១):** chapter ០៤ slides out to the left while Direction ០១ slides in from the right over the same 16 frames (`PUSH_FRAMES`, ease-in-out). Direction ០១ therefore starts 16 frames early (05:05:23) and is fully on screen at 05:06:14. `validateScenes()` allows this overlap only for a push pair of exactly `PUSH_FRAMES`.
+- **Short chapter cards** (S5 = 54 f, S13 = 73 f, S15 = 62 f) compress their text timings in proportion to the card length, so every line is read before the exit.
+- **S9:** the "ឆ្នាំ ២០២៦" cue (00:03:25,080) is now 2 frames before the card starts, so it shows immediately. Cues are clamped to the card start.

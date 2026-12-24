@@ -16,10 +16,10 @@ const PANEL_W = 860;
 const ROWS = { x: 1250, y0: 300, w: 500, h: 54, gap: 14 };
 const LINE_WIDTHS = [0.82, 0.64, 0.74, 0.58, 0.9, 0.68, 0.76]; // varied placeholder lengths (deterministic)
 
-export const ProcessSplit: React.FC<{ data: ProcessData; dur: number }> = ({ data, dur }) => {
+export const ProcessSplit: React.FC<{ data: ProcessData; dur: number; fadeOut?: boolean }> = ({ data, dur, fadeOut = true }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const textOut = interpolate(frame, [dur - 14, dur - 4], [1, 0], CLAMP);
+  const textOut = fadeOut ? interpolate(frame, [dur - 14, dur - 4], [1, 0], CLAMP) : 1;
   const e = (start: number, len: number) => interpolate(frame - start, [0, len], [0, 1], { ...CLAMP, easing: MOTION.easeOut });
   const t = frame / 25;
   const [titleMain, titleSub] = data.title.includes("(")

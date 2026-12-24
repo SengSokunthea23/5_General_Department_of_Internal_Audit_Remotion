@@ -18,6 +18,16 @@ export const RemotionRoot: React.FC = () => (
       height={HEIGHT}
       defaultProps={defaultProps}
     />
+    {/* graphics only on a transparent background — render as ProRes 4444 (see README) */}
+    <Composition
+      id="GDIA-Overlay"
+      component={GdiaBroll}
+      durationInFrames={DURATION_IN_FRAMES}
+      fps={FPS}
+      width={WIDTH}
+      height={HEIGHT}
+      defaultProps={{ showOverlays: true, volume: 0, showFootage: false }}
+    />
     {/* one composition per scene, for scene-by-scene review */}
     <Folder name="Scenes">
       {SCENES.map((scene) => (

@@ -17,6 +17,7 @@ import {
   StatusTiles,
   WaffleStat,
 } from "../components";
+import { SHOW_LOGO_SWEEP } from "../config/video";
 import type { Scene } from "../data/scenes";
 import { CardTransition } from "../transitions/CardTransition";
 
@@ -54,7 +55,7 @@ const Graphic: React.FC<{ scene: Scene; dur: number }> = ({ scene, dur }) => {
     case "columns":
       return <ColumnChart data={scene.data} dur={dur} />;
     case "processsplit":
-      return <ProcessSplit data={scene.data} dur={dur} />;
+      return <ProcessSplit data={scene.data} dur={dur} fadeOut={scene.transitionOut !== "cut"} />;
     case "processline":
       return <ProcessLine data={scene.data} dur={dur} />;
     case "hero":
@@ -81,7 +82,7 @@ export const SceneCard: React.FC<{ scene: Scene }> = ({ scene }) => {
       </CardTransition>
       {/* MOC logo with light sweep — OUTSIDE the transition, so it stays fixed top-right like a watermark
           while the card rises / slides / pushes (client 2026-12-10). Emblem only on light cards (its text is white). */}
-      <LogoSweep startFrame={scene.from} emblemOnly={scene.background === "light"} />
+      {SHOW_LOGO_SWEEP && <LogoSweep startFrame={scene.from} emblemOnly={scene.background === "light"} />}
     </>
   );
 };

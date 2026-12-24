@@ -6,8 +6,8 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 ## Setup
 
 1. `npm install`
-2. The source footage is **not in this repository** (≈4 GB). Put `GDIA_Version3.mp4` (Version 3, 2026-12-10, 455.28 s) at
-   `public/footage/GDIA_Version3.mp4` (path set in `src/config/video.ts`).
+2. The source footage is **not in this repository** (≈4 GB). Put `GDIA_Version4.mp4` (Version 4, 2026-12-24, 427.24 s) at
+   `public/footage/GDIA_Version4.mp4` (path set in `src/config/video.ts`). Content map: `GDIA_Script_2026_v4.srt`.
    `public/footage/logo-sweep-loop.webm` (MOC logo + light sweep, 250 KB) **is included in the repository**: lossless VP9 with alpha,
    200×176, one 250-frame loop (WebM because Chrome/Remotion Studio cannot play ProRes). It is a crop of `Header Logo Light Sweep.mov`; to recreate it:
    `ffmpeg -i "Header Logo Light Sweep.mov" -an -frames:v 250 -vf crop=200:176:1656:44,format=yuva420p -c:v libvpx-vp9 -lossless 1 -auto-alt-ref 0 logo-sweep-loop.webm`
@@ -15,14 +15,15 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 
 ## Scripts
 
-| Command                                                    | What it does                                                     |
-| ---------------------------------------------------------- | ---------------------------------------------------------------- |
-| `npm run dev`                                              | Remotion Studio                                                  |
-| `npm run render`                                           | Full video → `out/GDIA_Final.mp4` (≈500 MB)                      |
-| `npm run render:preview`                                   | Half-size quick render → `out/GDIA_Broll_Preview.mp4`            |
-| `npm run stills -- S07-Recommendations-89 GDIA-Broll@7650` | PNG stills → `renders/scenes/` (cleans its temp files when done) |
-| `npm run check`                                            | Typecheck + formatting check                                     |
-| `npm run format`                                           | Format every file with Prettier                                  |
+| Command                                                    | What it does                                                                                    |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `npm run dev`                                              | Remotion Studio                                                                                 |
+| `npm run render`                                           | Full video → `out/GDIA_Final.mp4` (≈500 MB)                                                     |
+| `npm run render:overlay`                                   | Graphics only, transparent → `out/MotionGraphicOverlay.mov` (ProRes 4444, ≈5.6 GB) for Premiere |
+| `npm run render:preview`                                   | Half-size quick render → `out/GDIA_Broll_Preview.mp4`                                           |
+| `npm run stills -- S07-Recommendations-89 GDIA-Broll@7650` | PNG stills → `renders/scenes/` (cleans its temp files when done)                                |
+| `npm run check`                                            | Typecheck + formatting check                                                                    |
+| `npm run format`                                           | Format every file with Prettier                                                                 |
 
 ## Project structure
 
@@ -49,6 +50,7 @@ docs/                          creative plan, pilot review, scene & transition m
 
 - **Change text, numbers or timing:** edit `src/data/scenes.ts` only. Times are written as in the SRT (`"00:01:37,320"`) or as `MM:SS:FF` (`"01:53:04"`, FF = frame). `validateScenes()` stops the render if scenes overlap, a cue falls outside its card, or numbers don't add up.
 - **Change colors or type sizes:** `src/theme/tokens.ts`.
+- **MOC logo on cards:** off (`SHOW_LOGO_SWEEP = false` in `src/config/video.ts`) — the logo is added in Premiere.
 - **Text markup:** `{text}` = MOC cyan, `[text]` = MOC red, `<text>` = call-centre azure, `\n` = line break at a word boundary.
 
 ## History

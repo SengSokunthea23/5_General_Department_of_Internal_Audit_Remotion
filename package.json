@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "remotion studio",
     "render": "remotion render GDIA-Broll out/GDIA_Final.mp4 --video-bitrate=8800k --x264-preset=slow --concurrency=6 --timeout=180000",
-    "render:overlay": "remotion render GDIA-Overlay out/MotionGraphicOverlay.mov --codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le --concurrency=6 --timeout=180000",
-    "render:overlay:2k": "remotion render GDIA-Overlay-2K out/MotionGraphicOverlayFinal.mov --codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le --concurrency=6 --timeout=180000",
+    "render:overlay": "remotion render GDIA-Overlay out/MotionGraphicOverlayFinal.mov --codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le --concurrency=6 --timeout=180000",
+    "render:overlay:2k": "remotion render GDIA-Overlay-2K out/MotionGraphicOverlayFinal_2K.mov --codec=prores --prores-profile=4444 --image-format=png --pixel-format=yuva444p10le --concurrency=6 --timeout=180000",
     "render:preview": "remotion render GDIA-Broll out/GDIA_Broll_Preview.mp4 --scale=0.5 --crf=28",
     "stills": "node scripts/render-stills.mjs",
     "typecheck": "tsc --noEmit",

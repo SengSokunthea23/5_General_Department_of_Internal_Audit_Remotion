@@ -15,15 +15,16 @@ Remotion 4.0.549 · React 19 · TypeScript · 1920×1080 · 25 fps.
 
 ## Scripts
 
-| Command                                                    | What it does                                                                                    |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `npm run dev`                                              | Remotion Studio                                                                                 |
-| `npm run render`                                           | Full video → `out/GDIA_Final.mp4` (≈500 MB)                                                     |
-| `npm run render:overlay`                                   | Graphics only, transparent → `out/MotionGraphicOverlay.mov` (ProRes 4444, ≈5.6 GB) for Premiere |
-| `npm run render:preview`                                   | Half-size quick render → `out/GDIA_Broll_Preview.mp4`                                           |
-| `npm run stills -- S07-Recommendations-89 GDIA-Broll@7650` | PNG stills → `renders/scenes/` (cleans its temp files when done)                                |
-| `npm run check`                                            | Typecheck + formatting check                                                                    |
-| `npm run format`                                           | Format every file with Prettier                                                                 |
+| Command                                                    | What it does                                                                                         |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                              | Remotion Studio                                                                                      |
+| `npm run render`                                           | Full video → `out/GDIA_Final.mp4` (≈500 MB)                                                          |
+| `npm run render:overlay`                                   | Graphics only, transparent → `out/MotionGraphicOverlay.mov` (ProRes 4444, ≈5.6 GB) for Premiere      |
+| `npm run render:overlay:2k`                                | Same overlay at 2560×1440 → `out/MotionGraphicOverlayFinal.mov` (≈10 GB; use 1080p for a 1080p edit) |
+| `npm run render:preview`                                   | Half-size quick render → `out/GDIA_Broll_Preview.mp4`                                                |
+| `npm run stills -- S07-Recommendations-89 GDIA-Broll@7650` | PNG stills → `renders/scenes/` (cleans its temp files when done)                                     |
+| `npm run check`                                            | Typecheck + formatting check                                                                         |
+| `npm run format`                                           | Format every file with Prettier                                                                      |
 
 ## Project structure
 

@@ -1,9 +1,16 @@
 import React from "react";
 import { Composition, Folder } from "remotion";
 import { GdiaBroll, type GdiaBrollProps } from "./compositions/GdiaBroll";
+import { Scaled } from "./compositions/Scaled";
 import { ScenePreview } from "./compositions/ScenePreview";
 import { DEFAULT_VOLUME, DURATION_IN_FRAMES, FPS, HEIGHT, PREVIEW_PAD_FRAMES, WIDTH } from "./config/video";
 import { SCENES } from "./data/scenes";
+
+const GdiaOverlay2K: React.FC = () => (
+  <Scaled outWidth={2560}>
+    <GdiaBroll showOverlays volume={0} showFootage={false} />
+  </Scaled>
+);
 
 const defaultProps: GdiaBrollProps = { showOverlays: true, volume: DEFAULT_VOLUME };
 
@@ -27,6 +34,15 @@ export const RemotionRoot: React.FC = () => (
       width={WIDTH}
       height={HEIGHT}
       defaultProps={{ showOverlays: true, volume: 0, showFootage: false }}
+    />
+    {/* the same overlay at 2K (2560×1440) — npm run render:overlay:2k */}
+    <Composition
+      id="GDIA-Overlay-2K"
+      component={GdiaOverlay2K}
+      durationInFrames={DURATION_IN_FRAMES}
+      fps={FPS}
+      width={2560}
+      height={1440}
     />
     {/* one composition per scene, for scene-by-scene review */}
     <Folder name="Scenes">

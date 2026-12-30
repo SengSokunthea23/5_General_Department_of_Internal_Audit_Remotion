@@ -65,7 +65,7 @@ const S2_DECREE: Scene = {
   transitionIn: { type: "wave" },
   data: {
     label: "បង្កើតឡើងតាមរយៈ",
-    headline: "អនុក្រឹត្យលេខ {២៣៨}\nអ.ន.ក្រ.ប.ក", // spelling confirmed by the client 2026-12-09
+    headline: "អនុក្រឹត្យលេខ {២៣៨}\nអនក្រ.បក", // client 2026-12-30: written as in the SRT (was អ.ន.ក្រ.ប.ក)
     pill: { text: "ចុះថ្ងៃទី០៣ ខែធ្នូ ឆ្នាំ២០២៥", at: at(S2, "00:00:59,882") },
     body: { text: "ស្តីពីការរៀបចំ និងការប្រព្រឹត្តទៅរបស់ក្រសួងពាណិជ្ជកម្ម", at: at(S2, "00:01:02,360") },
   },
